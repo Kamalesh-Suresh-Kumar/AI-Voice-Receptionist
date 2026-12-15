@@ -1,4 +1,4 @@
-# REC-Voice-AI-Receptionist
+# AI-Voice-Receptionist
 
 **An AI-Powered Voice Receptionist Framework for Smart Campus Communication and Information Access** developed as a final-year project at **Rajalakshmi Engineering College**.
 
