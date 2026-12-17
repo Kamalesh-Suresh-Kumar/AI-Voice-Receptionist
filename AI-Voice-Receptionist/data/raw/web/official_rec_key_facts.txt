@@ -231,7 +231,7 @@ Answer:
 
 ERP SYSTEM
 
-Rajalakshmi Engineering College currently uses DigiCampus as its ERP software for college administration.
+Rajalakshmi Engineering College currently uses College ERP as its ERP software for college administration.
 
 CSE PROGRAMMES
 

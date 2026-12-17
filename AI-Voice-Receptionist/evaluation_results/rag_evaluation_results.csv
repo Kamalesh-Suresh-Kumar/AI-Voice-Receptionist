@@ -61,7 +61,7 @@ id,category,question,retrieval_correct,answer,answer_correct,time_seconds
 60,Fees/administration,Can students contact the Administrative Office for bonafide certificates?,YES,"Yes, students can contact the Administrative Office for bonafide.",YES,0.04
 61,Fees/administration,Can students contact the Administrative Office for bus passes?,YES,"Yes, students can contact the Administrative Office for bus pass.",YES,0.04
 62,Fees/administration,Can students contact the Administrative Office for hall tickets?,YES,"Yes, students can contact the Administrative Office for hall ticket.",YES,0.03
-63,Fees/administration,What is the name of the ERP software used for college administration?,YES,The ERP software used by Rajalakshmi Engineering College is DigiCampus.,YES,0.03
+63,Fees/administration,What is the name of the ERP software used for college administration?,YES,The ERP software used by Rajalakshmi Engineering College is College ERP.,YES,0.03
 64,Fees/administration,"Which ERP modules include attendance, library, transport, examinations and hostel?",YES,"REC Unified Portal modules include Student Attendance Assessment, Library, Transport, Schedule of Events, Examinations, and Hostel.",YES,10.01
 65,Fees/administration,Can the REC Unified Portal generate fee certificates?,YES,"Yes, the REC Unified Portal can generate Bonafide Certificates, Fee Certificates, Transfer Certificates and LoR.",YES,10.14
 66,Facilities/hostel,How many boys can the college hostels accommodate?,YES,The college hostels can accommodate 2000 boys.,YES,8.70

@@ -7,7 +7,7 @@ The system combines **Speech Recognition, Retrieval-Augmented Generation (RAG), 
 The project is developed in two phases:
 
 - **Phase 1:** AI receptionist for publicly available college information.
-- **Phase 2:** Agentic AI extension for authenticated student-specific queries, DigiCampus/API integration, and human receptionist escalation.
+- **Phase 2:** Agentic AI extension for authenticated student-specific queries, College ERP/API integration, and human receptionist escalation.
 
 ---
 
@@ -29,7 +29,7 @@ College reception desks receive repetitive telephone inquiries related to admiss
 
 Handling all such queries manually can increase receptionist workload and make information delivery dependent on staff availability.
 
-The **REC Voice AI Receptionist** provides a voice-based interface that can understand a caller's question, retrieve relevant institutional information, generate a grounded response, and communicate the answer back to the caller through speech.
+The **AI Voice Receptionist** provides a voice-based interface that can understand a caller's question, retrieve relevant institutional information, generate a grounded response, and communicate the answer back to the caller through speech.
 
 The Phase 1 system operates completely on publicly available institutional information and does not access personal student records.
 
@@ -491,7 +491,7 @@ Public Information          Personal Information
 RAG Knowledge              Authentication
                                  │
                                  ▼
-                        DigiCampus / API
+                        College ERP / API
                                  │
                                  ▼
                        Student Information
@@ -519,7 +519,7 @@ Phase 2 may include:
 - Student authentication
 - Student ID verification
 - PIN/OTP/DTMF authentication
-- DigiCampus or approved institutional API integration
+- College ERP or approved institutional API integration
 - Subject-wise attendance retrieval
 - Internal assessment marks
 - Examination results
@@ -631,7 +631,7 @@ Human Receptionist
 | Milestone | Description                                         | Status  |
 | --------- | --------------------------------------------------- | ------- |
 | M7        | Caller authentication flow                          | Planned |
-| M8        | DigiCampus/API integration                          | Planned |
+| M8        | College ERP/API integration                         | Planned |
 | M9        | Agentic routing and human receptionist escalation   | Planned |
 | M10       | Complete Phase 2 evaluation and final demonstration | Planned |
 
@@ -640,7 +640,7 @@ Human Receptionist
 The project is organized into separate modules for ingestion, retrieval, speech processing, telephony, evaluation, models, and knowledge data.
 
 ```text
-REC-Voice-AI-Receptionist/
+AI Voice Receptionist/
 │
 ├── asterisk/
 │   ├── config/
@@ -751,8 +751,8 @@ visualize_results.py
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Kamalesh-Suresh-Kumar/REC-Voice-AI-Receptionist.git
-cd REC-Voice-AI-Receptionist/REC-Voice-AI-Receptionist
+git clone https://github.com/Kamalesh-Suresh-Kumar/AI Voice Receptionist.git
+cd AI Voice Receptionist/AI Voice Receptionist
 ```
 
 ---
@@ -909,7 +909,7 @@ Phase 1
 
 Phase 2
 ├── M7 Authentication               Planned
-├── M8 DigiCampus/API               Planned
+├── M8 College ERP/API               Planned
 ├── M9 Agentic AI + Escalation      Planned
 └── M10 Final Evaluation            Planned
 ```
@@ -983,4 +983,4 @@ This repository represents an academic final-year project prototype.
 
 Phase 1 works only with publicly available institutional information.
 
-Personalized student-data access, authentication, DigiCampus integration, Agentic AI tool use, and human receptionist escalation belong to the planned Phase 2 scope and must not be considered part of the completed Phase 1 implementation.
+Personalized student-data access, authentication, College ERP integration, Agentic AI tool use, and human receptionist escalation belong to the planned Phase 2 scope and must not be considered part of the completed Phase 1 implementation.

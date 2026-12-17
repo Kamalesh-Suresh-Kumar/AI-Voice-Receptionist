@@ -216,7 +216,7 @@ def load_manifest() -> list[dict[str, str]]:
 
 def main() -> None:
     print("=" * 75)
-    print("REC VOICE AI RECEPTIONIST - STT QUALITY EVALUATION")
+    print("AI Voice Receptionist - STT QUALITY EVALUATION")
     print("=" * 75)
 
     print(f"\nManifest: {MANIFEST_FILE}")

@@ -106,7 +106,7 @@ class LLMService:
         ):
             return (
                 "The ERP software used by Rajalakshmi Engineering College "
-                "is DigiCampus."
+                "is College ERP."
             )
 
         # ==========================================================
@@ -568,10 +568,10 @@ STRICT RULES:
 11. ERP SOFTWARE:
 
     The ERP software used by Rajalakshmi Engineering College is
-    DigiCampus.
+    College ERP.
 
     When asked for the name of the ERP software, answer using the
-    complete name "DigiCampus".
+    complete name "College ERP".
 
     Never answer "REC Unified" or "REC Unified Portal" as the
     ERP software name.
@@ -638,10 +638,10 @@ STRICT RULES:
 
 25. ERP TERMINOLOGY:
 
-    The ERP used by the college is DigiCampus.
+    The ERP used by the college is College ERP.
 
     Always preserve the exact name:
-    "DigiCampus".
+    "College ERP".
 
 26. STUDENT-LIFE SECTION TERMINOLOGY:
 
@@ -749,7 +749,7 @@ IMPORTANT:
 - Do not substitute a related general fact for the actual question.
 - For "which section" questions, give the exact requested section.
 - For personal/private questions, refuse.
-- For ERP questions, use "DigiCampus".
+- For ERP questions, use "College ERP".
 - For remote library access questions, answer the remote-access
   question directly.
 - For yes/no questions, answer Yes or No first.
@@ -816,7 +816,7 @@ IMPORTANT:
             ):
                 return (
                     "The ERP software used by Rajalakshmi Engineering College "
-                    "is DigiCampus."
+                    "is College ERP."
                 )
 
             # ------------------------------------------------------

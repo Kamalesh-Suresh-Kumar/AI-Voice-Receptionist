@@ -644,7 +644,7 @@
 #     output = OUTPUT_DIR / "visualization_summary.txt"
 
 #     lines = [
-#         "REC VOICE AI RECEPTIONIST",
+#         "AI Voice Receptionist",
 #         "FINAL EVALUATION VISUALIZATION SUMMARY",
 #         "=" * 65,
 #         "",
@@ -705,7 +705,7 @@
 #     """Load evaluation CSVs, generate the four retained charts, and save summary."""
 
 #     print("\n" + "=" * 70)
-#     print("REC VOICE AI RECEPTIONIST")
+#     print("AI Voice Receptionist")
 #     print("FINAL EVALUATION VISUALIZATION")
 #     print("=" * 70)
 
@@ -1394,7 +1394,7 @@ def save_summary(
     output = OUTPUT_DIR / "visualization_summary.txt"
 
     lines = [
-        "REC VOICE AI RECEPTIONIST",
+        "AI Voice Receptionist",
         "FINAL EVALUATION VISUALIZATION SUMMARY",
         "=" * 65,
         "",
@@ -1455,7 +1455,7 @@ def main() -> None:
     """Load evaluation CSVs, generate the four retained charts, and save summary."""
 
     print("\n" + "=" * 70)
-    print("REC VOICE AI RECEPTIONIST")
+    print("AI Voice Receptionist")
     print("FINAL EVALUATION VISUALIZATION")
     print("=" * 70)
 

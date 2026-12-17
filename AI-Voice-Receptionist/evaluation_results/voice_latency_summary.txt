@@ -1,4 +1,4 @@
-REC Voice AI Receptionist - Offline Latency Evaluation
+AI Voice Receptionist - Offline Latency Evaluation
 ============================================================
 Samples attempted: 100
 Successful end-to-end samples: 100

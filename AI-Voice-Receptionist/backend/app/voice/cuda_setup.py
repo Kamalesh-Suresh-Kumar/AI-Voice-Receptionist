@@ -13,7 +13,7 @@ def configure_cuda_dll_paths() -> None:
     """
 
     # Project root:
-    # REC-Voice-AI-Receptionist/
+    # AI Voice Receptionist/
     project_root = Path(__file__).resolve().parents[3]
 
     venv = project_root / ".venv"

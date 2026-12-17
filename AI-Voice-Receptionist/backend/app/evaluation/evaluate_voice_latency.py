@@ -202,7 +202,7 @@ def write_summary(results: list[dict]) -> None:
     ]
 
     lines = [
-        "REC Voice AI Receptionist - Offline Latency Evaluation",
+        "AI Voice Receptionist - Offline Latency Evaluation",
         "=" * 60,
         f"Samples attempted: {len(results)}",
         f"Successful end-to-end samples: {len(successful)}",
@@ -317,7 +317,7 @@ def make_average_graph(results: list[dict]) -> None:
 
 def main() -> None:
     print("=" * 70)
-    print("REC VOICE AI RECEPTIONIST - OFFLINE LATENCY EVALUATION")
+    print("AI Voice Receptionist - OFFLINE LATENCY EVALUATION")
     print("=" * 70)
 
     print(

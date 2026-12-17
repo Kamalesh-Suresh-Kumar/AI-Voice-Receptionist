@@ -14,7 +14,7 @@ from app.rag.vector_store import VectorStore
 # ============================================================
 
 # Project root:
-# REC-Voice-AI-Receptionist/
+# AI Voice Receptionist/
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # PDF data

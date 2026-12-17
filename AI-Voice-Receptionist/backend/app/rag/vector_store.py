@@ -18,7 +18,7 @@ class VectorStore:
         collection_name: str = "rec_knowledge",
     ):
         # Project root:
-        # REC-Voice-AI-Receptionist/
+        # AI Voice Receptionist/
         #
         # This file is:
         # backend/app/rag/vector_store.py

@@ -322,7 +322,7 @@ REFERENCE_ANSWERS = {
         "Yes, students can contact the Administrative Office for hall tickets.",
 
     63:
-        "The ERP software used by Rajalakshmi Engineering College for college administration is DigiCampus.",
+        "The ERP software used by Rajalakshmi Engineering College for college administration is College ERP.",
 
     64:
         "The ERP modules include attendance, library, transport, examinations and hostel.",
