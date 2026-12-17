@@ -606,7 +606,7 @@ async def main():
     print()
     print("=" * 75)
     print(
-        "REC AI RECEPTIONIST - RAGAS FINAL V2"
+        "AI VOICE RECEPTIONIST - RAGAS FINAL V2"
     )
     print("=" * 75)
 

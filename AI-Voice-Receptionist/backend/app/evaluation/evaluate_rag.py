@@ -757,7 +757,7 @@ def main() -> None:
 
     print()
     print("=" * 75)
-    print("REC AI RECEPTIONIST - RAG ACCURACY EVALUATION")
+    print("AI VOICE RECEPTIONIST - RAG ACCURACY EVALUATION")
     print("=" * 75)
 
     print()

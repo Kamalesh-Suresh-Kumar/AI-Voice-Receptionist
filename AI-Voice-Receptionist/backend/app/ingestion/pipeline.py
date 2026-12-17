@@ -69,7 +69,7 @@ def ingest_pdf(
 ) -> int:
 
     print("=" * 60)
-    print("REC AI RECEPTIONIST - PDF INGESTION")
+    print("AI VOICE RECEPTIONIST - PDF INGESTION")
     print("=" * 60)
 
     print(f"[PDF] {pdf_path}")
@@ -216,7 +216,7 @@ def ingest_web_document(
 ) -> int:
 
     print("=" * 60)
-    print("REC AI RECEPTIONIST - WEBSITE INGESTION")
+    print("AI VOICE RECEPTIONIST - WEBSITE INGESTION")
     print("=" * 60)
 
     print(
@@ -435,7 +435,7 @@ def ingest_web_document(
 def main() -> None:
 
     print("=" * 60)
-    print("REC AI RECEPTIONIST - FULL INGESTION")
+    print("AI VOICE RECEPTIONIST - FULL INGESTION")
     print("=" * 60)
 
     print(

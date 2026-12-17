@@ -48,7 +48,7 @@ def main() -> None:
 
     print()
     print("=" * 75)
-    print("REC AI RECEPTIONIST - STT TEST MANIFEST CREATOR")
+    print("AI VOICE RECEPTIONIST - STT TEST MANIFEST CREATOR")
     print("=" * 75)
 
     print()

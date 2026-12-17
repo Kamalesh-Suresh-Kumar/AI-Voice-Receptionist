@@ -123,7 +123,7 @@ def ingest_pdf(
 def main() -> None:
 
     print("=" * 60)
-    print("REC AI RECEPTIONIST - KNOWLEDGE INGESTION")
+    print("AI VOICE RECEPTIONIST - KNOWLEDGE INGESTION")
     print("=" * 60)
 
     print()

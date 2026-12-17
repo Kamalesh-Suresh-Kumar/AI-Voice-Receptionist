@@ -2,7 +2,7 @@ from app.rag.rag_service import RAGService
 
 
 print("=" * 60)
-print("REC AI RECEPTIONIST - COMPARISON RAG TEST")
+print("AI VOICE RECEPTIONIST - COMPARISON RAG TEST")
 print("=" * 60)
 
 rag = RAGService()

@@ -22,7 +22,7 @@ OUTPUT_PATH = (
 def main():
 
     print("=" * 60)
-    print("REC AI RECEPTIONIST - TTS TEST")
+    print("AI VOICE RECEPTIONIST - TTS TEST")
     print("=" * 60)
 
     tts = TTSService(
@@ -30,7 +30,7 @@ def main():
     )
 
     text = (
-        "Hello. This is the REC AI receptionist. "
+        "Hello. This is the AI Voice Receptionist. "
         "How can I help you?"
     )
 

@@ -3,7 +3,7 @@ from app.rag.rag_service import RAGService
 
 def main():
     print("=" * 60)
-    print("REC AI RECEPTIONIST - RAG TEST")
+    print("AI VOICE RECEPTIONIST - RAG TEST")
     print("=" * 60)
 
     rag = RAGService(

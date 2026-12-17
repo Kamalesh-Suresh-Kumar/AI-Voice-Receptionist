@@ -138,7 +138,7 @@ def get_time_based_greeting() -> str:
 
         return (
             "Good morning. "
-            "I am the REC AI Receptionist. "
+            "I am the AI Voice Receptionist. "
             "How can I help you?"
         )
 
@@ -146,7 +146,7 @@ def get_time_based_greeting() -> str:
 
         return (
             "Good afternoon. "
-            "I am the REC AI Receptionist. "
+            "I am the AI Voice Receptionist. "
             "How can I help you?"
         )
 
@@ -154,14 +154,14 @@ def get_time_based_greeting() -> str:
 
         return (
             "Good evening. "
-            "I am the REC AI Receptionist. "
+            "I am the AI Voice Receptionist. "
             "How can I help you?"
         )
 
     return (
         "Good evening. "
         "I hope you're having a pleasant night. "
-        "I am the REC AI Receptionist. "
+        "I am the AI Voice Receptionist. "
         "How can I help you?"
     )
 
@@ -1973,7 +1973,7 @@ def main() -> None:
     print("=" * 60)
 
     print(
-        "REC AI RECEPTIONIST - "
+        "AI VOICE RECEPTIONIST - "
         "CONVERSATIONAL AUDIOSOCKET"
     )
 

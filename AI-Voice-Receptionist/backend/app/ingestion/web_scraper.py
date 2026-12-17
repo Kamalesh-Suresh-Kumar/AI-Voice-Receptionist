@@ -67,7 +67,7 @@ class RECWebsiteScraper:
         self.session.headers.update(
             {
                 "User-Agent": (
-                    "REC-AI-Receptionist-Research/1.0 "
+                    "AI-Voice-Receptionist/1.0 "
                     "(educational project)"
                 )
             }

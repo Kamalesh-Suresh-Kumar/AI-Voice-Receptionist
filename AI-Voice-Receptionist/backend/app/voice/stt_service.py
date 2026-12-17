@@ -24,7 +24,7 @@ class STTService:
         compute_type: str = "float16",
     ):
         print("=" * 60)
-        print("REC AI RECEPTIONIST - STT")
+        print("AI VOICE RECEPTIONIST - STT")
         print("=" * 60)
 
         print(

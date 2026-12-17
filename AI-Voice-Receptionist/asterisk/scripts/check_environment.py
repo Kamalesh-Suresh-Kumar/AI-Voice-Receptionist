@@ -13,7 +13,7 @@ def check_package(name, import_name=None):
 
 
 print("=" * 60)
-print("REC AI RECEPTIONIST - ENVIRONMENT CHECK")
+print("AI VOICE RECEPTIONIST - ENVIRONMENT CHECK")
 print("=" * 60)
 
 print(f"\nPython: {sys.version}")

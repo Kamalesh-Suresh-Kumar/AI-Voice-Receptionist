@@ -326,7 +326,7 @@ Evaluate answer relevance.
 def main() -> None:
 
     print("=" * 75)
-    print("REC AI RECEPTIONIST - ARES-INSPIRED EVALUATION")
+    print("AI VOICE RECEPTIONIST - ARES-INSPIRED EVALUATION")
     print("=" * 75)
     print(f"Project root       : {PROJECT_ROOT}")
     print(f"Evaluator model    : {EVALUATOR_MODEL}")

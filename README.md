@@ -1,6 +1,6 @@
-# AI-Voice-Receptionist
+# AI Voice Receptionist
 
-**An AI-Powered Voice Receptionist Framework for Smart Campus Communication and Information Access** developed as a final-year project at **Rajalakshmi Engineering College**.
+**AI Voice Receptionist** is a framework for smart campus communication and information access, developed as a final-year project at **Rajalakshmi Engineering College**.
 
 The system combines **Speech Recognition, Retrieval-Augmented Generation (RAG), Large Language Models, Text-to-Speech, and SIP-based Telephony** to automatically answer institutional queries through voice calls.
 
@@ -92,7 +92,7 @@ MicroSIP / Caller
 
 ## Phase 1
 
-Phase 1 implements a complete voice-based AI receptionist for answering publicly available institutional queries.
+Phase 1 implements the AI Voice Receptionist for answering publicly available institutional queries.
 
 ### Phase 1 Features
 
@@ -751,8 +751,8 @@ visualize_results.py
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Kamalesh-Suresh-Kumar/AI Voice Receptionist.git
-cd AI Voice Receptionist/AI Voice Receptionist
+git clone https://github.com/Kamalesh-Suresh-Kumar/AI-Voice-Receptionist.git
+cd AI-Voice-Receptionist/AI-Voice-Receptionist
 ```
 
 ---

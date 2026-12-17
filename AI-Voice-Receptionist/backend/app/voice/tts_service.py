@@ -23,7 +23,7 @@ class TTSService:
             )
 
         print("=" * 60)
-        print("REC AI RECEPTIONIST - TTS")
+        print("AI VOICE RECEPTIONIST - TTS")
         print("=" * 60)
 
         print(

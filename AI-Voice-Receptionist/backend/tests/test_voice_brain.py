@@ -13,7 +13,7 @@ AUDIO_FILE = (
 
 
 print("=" * 60)
-print("REC AI RECEPTIONIST - VOICE BRAIN TEST")
+print("AI VOICE RECEPTIONIST - VOICE BRAIN TEST")
 print("=" * 60)
 
 
