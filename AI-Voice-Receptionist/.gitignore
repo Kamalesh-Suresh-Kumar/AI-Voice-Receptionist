@@ -14,7 +14,7 @@ __pycache__/
 
 # Generated AI data and models
 vectorstore/
-models/
+speech_models/
 
 # Generated audio
 temp_audio/
@@ -38,3 +38,4 @@ evaluation_results/
 htmlcov/
 dist/
 build/
+
