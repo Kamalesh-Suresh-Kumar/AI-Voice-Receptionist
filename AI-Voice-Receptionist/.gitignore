@@ -1,0 +1,40 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Secrets
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Generated AI data and models
+vectorstore/
+models/
+
+# Generated audio
+temp_audio/
+audio/temp/
+audio/recordings/
+*.wav
+
+# Generated evaluation data
+evaluation_results/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing and build caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/

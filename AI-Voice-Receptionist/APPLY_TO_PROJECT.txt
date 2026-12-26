@@ -1,0 +1,12 @@
+PHASE II POSTGRESQL IMPLEMENTATION PATCH
+
+Copy the contents of this package into the root of your existing
+AI-Voice-Receptionist repository, preserving the directory structure.
+The included requirements.txt is the existing uploaded requirements file
+with the four Phase II dependencies appended.
+
+Then follow README_PHASE2_DATABASE.md.
+
+No existing RAG, ChromaDB, STT, TTS, telephony, evaluation or vectorstore
+files are replaced by this patch. Do not overwrite the existing .env.
+Create your local .env from .env.example and keep it private.
