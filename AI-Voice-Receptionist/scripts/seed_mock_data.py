@@ -149,7 +149,7 @@ def seed(db: Session) -> None:
         name: get_or_create(db, Role, {"role_name": name})
         for name in ("student", "receptionist", "admin")
     }
-    
+
     # Create demo administrator account
     admin_username = "demo.admin"
     admin_password = os.getenv(
@@ -182,11 +182,45 @@ def seed(db: Session) -> None:
             )
         )
 
+    # Create demo receptionist account
+    receptionist_username = "demo.receptionist"
+    receptionist_password = os.getenv("MOCK_RECEPTIONIST_PASSWORD")
+
+    if not receptionist_password:
+        raise RuntimeError(
+            "MOCK_RECEPTIONIST_PASSWORD is missing from the .env file."
+        )
+
+    receptionist_user = db.scalar(
+        select(User).where(User.username == receptionist_username)
+    )
+
+    if receptionist_user is None:
+        receptionist_user = User(
+            username=receptionist_username,
+            password_hash=hash_password(receptionist_password),
+        )
+        db.add(receptionist_user)
+        db.flush()
+
+    receptionist_role = db.get(
+        UserRole,
+        (receptionist_user.user_id, roles["receptionist"].role_id),
+    )
+
+    if receptionist_role is None:
+        db.add(
+            UserRole(
+                user_id=receptionist_user.user_id,
+                role_id=roles["receptionist"].role_id,
+            )
+        )
+
     term1 = get_or_create(
         db, AcademicTerm, {"academic_year": "2026-2027", "semester": 1},
         {"start_date": date(2026, 7, 1), "end_date": date(2026, 12, 31)},
     )
-    
+
     term2 = get_or_create(
         db, AcademicTerm, {"academic_year": "2026-2027", "semester": 2},
         {"start_date": date(2027, 1, 1), "end_date": date(2027, 5, 31)},
