@@ -1,64 +1,55 @@
+
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any, cast
+import json
+import math
+from typing import Any
 
-import chromadb
+from sqlalchemy import text
+
+from app.database.connection import engine
 
 
 class VectorStore:
     """
-    Persistent ChromaDB vector store for the REC
+    PostgreSQL + pgvector vector store for the REC
     institutional knowledge base.
     """
+
+    EMBEDDING_DIMENSION = 384
 
     def __init__(
         self,
         persist_directory: str | None = None,
         collection_name: str = "rec_knowledge",
     ):
-        # Project root:
-        # AI Voice Receptionist/
-        #
-        # This file is:
-        # backend/app/rag/vector_store.py
-        #
-        # parents[3] = project root
-
-        project_root = Path(__file__).resolve().parents[3]
-
-        if persist_directory is None:
-            persist_path = project_root / "vectorstore"
-        else:
-            persist_path = Path(persist_directory)
-
-            if not persist_path.is_absolute():
-                persist_path = project_root / persist_path
-
-        persist_path.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
+        # Retain constructor arguments for compatibility.
+        # PostgreSQL uses the configured database connection.
+        self.collection_name = collection_name
 
         print(
-            f"[VECTORSTORE] Using: {persist_path}"
+            "[VECTORSTORE] Using PostgreSQL + pgvector."
         )
 
-        self.client = chromadb.PersistentClient(
-            path=str(persist_path)
-        )
-
-        self.collection = (
-            self.client.get_or_create_collection(
-                name=collection_name,
-                metadata={
-                    "description": (
-                        "REC institutional "
-                        "knowledge base"
-                    )
-                },
+    @staticmethod
+    def _prepare_embedding(
+        embedding: list[float],
+    ) -> str:
+        if len(embedding) != VectorStore.EMBEDDING_DIMENSION:
+            raise ValueError(
+                "Expected 384-dimensional embedding."
             )
-        )
+
+        values = [float(value) for value in embedding]
+
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError(
+                "Embedding contains non-finite values."
+            )
+
+        return "[" + ",".join(
+            str(value) for value in values
+        ) + "]"
 
     def add_documents(
         self,
@@ -68,27 +59,114 @@ class VectorStore:
         ids: list[str],
     ) -> None:
         """
-        Add or update documents in ChromaDB.
+        Insert or update document chunks in PostgreSQL.
         """
 
-        # Chroma's runtime accepts normal Python
-        # list[list[float]], but its type stubs are
-        # stricter. cast() keeps Pylance happy.
-        chroma_embeddings = cast(
-            Any,
+        total = len(documents)
+
+        if not (
+            len(embeddings)
+            == len(metadatas)
+            == len(ids)
+            == total
+        ):
+            raise ValueError(
+                "Documents, embeddings, metadata and IDs "
+                "must have equal lengths."
+            )
+
+        records = []
+
+        for document, embedding, metadata, document_id in zip(
+            documents,
             embeddings,
-        )
-        
-        chroma_metadatas = cast(
-            Any,
             metadatas,
+            ids,
+        ):
+            if not isinstance(document, str) or not document.strip():
+                raise ValueError(
+                    f"Invalid document content: {document_id}"
+                )
+
+            if not isinstance(document_id, str) or not document_id:
+                raise ValueError("Document ID must be a non-empty string.")
+
+            if len(document_id) > 64:
+                raise ValueError(
+                    f"Document ID exceeds 64 characters: {document_id}"
+                )
+
+            if not isinstance(metadata, dict):
+                raise ValueError(
+                    f"Invalid metadata: {document_id}"
+                )
+
+            records.append(
+                {
+                    "id": document_id,
+                    "content": document,
+                    "embedding": self._prepare_embedding(embedding),
+                    "metadata": json.dumps(
+                        metadata,
+                        ensure_ascii=False,
+                        allow_nan=False,
+                    ),
+                    "source": metadata.get("source"),
+                    "file": metadata.get("file"),
+                    "source_type": metadata.get("source_type"),
+                    "page": metadata.get("page"),
+                    "chunk": metadata.get("chunk"),
+                }
+            )
+
+        if not records:
+            return
+
+        insert_sql = text(
+            """
+            INSERT INTO public.document_chunks (
+                id,
+                content,
+                embedding,
+                metadata,
+                source,
+                file,
+                source_type,
+                page,
+                chunk
+            )
+            VALUES (
+                :id,
+                :content,
+                CAST(:embedding AS vector(384)),
+                CAST(:metadata AS jsonb),
+                :source,
+                :file,
+                :source_type,
+                :page,
+                :chunk
+            )
+            ON CONFLICT (id)
+            DO UPDATE SET
+                content = EXCLUDED.content,
+                embedding = EXCLUDED.embedding,
+                metadata = EXCLUDED.metadata,
+                source = EXCLUDED.source,
+                file = EXCLUDED.file,
+                source_type = EXCLUDED.source_type,
+                page = EXCLUDED.page,
+                chunk = EXCLUDED.chunk
+            """
         )
 
-        self.collection.upsert(
-            documents=documents,
-            embeddings=chroma_embeddings,
-            metadatas=chroma_metadatas,
-            ids=ids,
+        with engine.begin() as connection:
+            connection.execute(
+                insert_sql,
+                records,
+            )
+
+        print(
+            f"[VECTORSTORE] Stored {total} document chunks."
         )
 
     def search(
@@ -97,62 +175,84 @@ class VectorStore:
         top_k: int = 5,
     ) -> dict[str, Any]:
         """
-        Search the knowledge base using an embedding.
+        Retrieve documents using cosine distance.
+        Returns a ChromaDB-compatible result structure.
         """
 
-        results = self.collection.query(
-            query_embeddings=[
-                query_embedding
-            ],
-            n_results=top_k,
-            include=[
-                "documents",
-                "metadatas",
-                "distances",
-            ],
+        if top_k <= 0:
+            raise ValueError("top_k must be greater than zero.")
+
+        embedding_value = self._prepare_embedding(
+            query_embedding
         )
 
-        return cast(
-            dict[str, Any],
-            results,
+        search_sql = text(
+            """
+            SELECT
+                id,
+                content,
+                metadata,
+                embedding <=> CAST(:embedding AS vector(384))
+                    AS distance
+            FROM public.document_chunks
+            ORDER BY distance ASC, id ASC
+            LIMIT :top_k
+            """
         )
+
+        with engine.connect() as connection:
+            rows = connection.execute(
+                search_sql,
+                {
+                    "embedding": embedding_value,
+                    "top_k": top_k,
+                },
+            ).mappings().all()
+
+        return {
+            "ids": [
+                [row["id"] for row in rows]
+            ],
+            "documents": [
+                [row["content"] for row in rows]
+            ],
+            "metadatas": [
+                [row["metadata"] for row in rows]
+            ],
+            "distances": [
+                [float(row["distance"]) for row in rows]
+            ],
+        }
 
     def count(self) -> int:
         """
-        Return number of indexed documents.
+        Return the number of indexed document chunks.
         """
 
-        return self.collection.count()
-        
+        with engine.connect() as connection:
+            return connection.execute(
+                text(
+                    "SELECT COUNT(*) FROM public.document_chunks"
+                )
+            ).scalar_one()
+
     def reset(self) -> None:
         """
-        Delete and recreate the knowledge-base collection.
-        Used when rebuilding the entire vector index.
+        Delete only knowledge-base document chunks.
+        Other application tables remain untouched.
         """
 
-        collection_name = self.collection.name
-
         print(
-            f"[VECTORSTORE] Resetting collection: "
-            f"{collection_name}"
+            "[VECTORSTORE] Resetting PostgreSQL document chunks."
         )
 
-        self.client.delete_collection(
-            name=collection_name
-        )
-
-        self.collection = (
-            self.client.get_or_create_collection(
-                name=collection_name,
-                metadata={
-                    "description": (
-                        "REC institutional "
-                        "knowledge base"
-                    )
-                },
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "DELETE FROM public.document_chunks"
+                )
             )
-        )
 
         print(
-            "[VECTORSTORE] Collection reset complete."
+            "[VECTORSTORE] Reset complete."
         )

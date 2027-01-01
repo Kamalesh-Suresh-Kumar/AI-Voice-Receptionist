@@ -1,3 +1,4 @@
+SOURCE_TYPE: manual
 OFFICIAL REC KEY FACTS
 
 ADMISSIONS
@@ -43,7 +44,7 @@ The closing cutoff for B.Tech. Food Technology is 173.
 ACADEMIC COUNCIL - HEADS OF DEPARTMENTS
 
 Computer Science and Engineering:
-Professor and Head: Dr. P. Kumar.
+Professor and Head: Dr. Manoranjini J.
 
 Electronics and Communication Engineering:
 Professor and Head: Dr. M. Palanivelan.
@@ -133,7 +134,7 @@ MINOR DATA SCIENCE:
 The Data Science Minor is listed under Minor Degree Programmes for All Departments.
 
 CSE HEAD OF DEPARTMENT:
-The current Academic Council lists Dr. P. Kumar as Professor and Head of Computer Science and Engineering.
+The REC website's CSE department page lists Dr. Manoranjini J as Professor and Head of Computer Science and Engineering.
 
 INFORMATION TECHNOLOGY HEAD OF DEPARTMENT:
 The current Academic Council lists Dr. Priya Vijay as Professor and Head of Information Technology.
@@ -158,7 +159,11 @@ AUTHORITATIVE CURRENT ACADEMIC COUNCIL HEADS
 For current Professor and Head questions, use the following Academic Council information as the authoritative current information:
 
 Computer Science and Engineering:
-The current Professor and Head is Dr. P. Kumar.
+The current CSE department page lists Dr. Manoranjini J as Professor and Head.
+
+SOURCE REFERENCE - CSE HEAD OF DEPARTMENT:
+Official REC CSE page: https://www.rajalakshmi.org/departments/cse
+Verified against live website: 28 December 2026.
 
 Artificial Intelligence and Machine Learning:
 The current Professor and Head is Dr. S. Baghavathi Priya.
@@ -256,3 +261,4 @@ Dr. S. Baghavathi Priya is the Professor and Head of the Artificial Intelligence
 TRAINING AND PLACEMENT CELL
 
 The Training and Placement Cell organizes training programmes and residential training camps to improve student employability.
+

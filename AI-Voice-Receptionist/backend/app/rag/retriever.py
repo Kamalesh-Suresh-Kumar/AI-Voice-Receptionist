@@ -230,16 +230,26 @@ class Retriever:
         # 4. INTENTS
         # ==================================================
 
-        hod_intent = contains_any(
-            query_normalized,
-            [
-                "hod",
-                "head of the department",
-                "head of department",
-                "professor and head",
-                "professor & head",
-                "who is listed as professor and head",
-            ],
+        hod_intent = (
+            contains_any(
+                query_normalized,
+                [
+                    "hod",
+                    "head of the department",
+                    "head of department",
+                    "professor and head",
+                    "professor & head",
+                    "who is listed as professor and head",
+                    "who heads",
+                    "who leads",
+                ],
+            )
+            or bool(
+                re.search(
+                    r"\b(head|hod)\b.*\b(department|cse|ece|it)\b",
+                    query_normalized,
+                )
+            )
         )
 
         programme_intent = contains_any(
@@ -318,6 +328,20 @@ class Retriever:
                 "fee certificates",
                 "generate fee certificate",
                 "generate fee certificates",
+                "student portal",
+            ],
+        )
+        
+        department_list_intent = contains_any(
+            query_normalized,
+            [
+                "which departments",
+                "what departments",
+                "departments available",
+                "departments offered",
+                "list of departments",
+                "list departments",
+                "departments at rec",
             ],
         )
 
@@ -408,6 +432,11 @@ class Retriever:
                     "purpose",
                     "role",
                     "function",
+                    "responsibility",
+                    "responsibilities",
+                    "responsible",
+                    "objective",
+                    "objectives",
                     "what does",
                     "what is the purpose",
                 ],
@@ -427,6 +456,23 @@ class Retriever:
             )
         )
 
+        placement_recruiter_intent = (
+            placement_intent
+            and contains_any(
+                query_normalized,
+                [
+                    "recruiter",
+                    "recruiters",
+                    "recruiting companies",
+                    "recruitment companies",
+                    "companies visit",
+                    "companies recruit",
+                    "major companies",
+                    "top companies",
+                ],
+            )
+        )
+
         section_intent = contains_any(
             query_normalized,
             [
@@ -436,6 +482,38 @@ class Retriever:
                 "which category",
                 "which facility",
             ],
+        )
+
+        library_facility_intent = (
+            contains_any(
+                query_normalized,
+                [
+                    "library",
+                    "libraries",
+                    "e-journal",
+                    "e journal",
+                    "digital library",
+                    "library facilities",
+                ],
+            )
+            and contains_any(
+                query_normalized,
+                [
+                    "facilities",
+                    "facility",
+                    "available",
+                    "provide",
+                    "provides",
+                    "resources",
+                    "collection",
+                    "journals",
+                    "books",
+                    "services",
+                    "features",
+                    "what does",
+                    "what are",
+                ],
+            )
         )
 
         # ==================================================
@@ -554,52 +632,168 @@ class Retriever:
                     exact_score += 2.0
 
             # ==================================================
-            # HOD
+            # HOD - DEPARTMENT-SPECIFIC RANKING
             # ==================================================
 
             if hod_intent and matched_department:
 
-                aliases = department_aliases[
-                    matched_department
-                ]
+                aliases = department_aliases[matched_department]
 
-                department_match = any(
-                    alias in combined_text
-                    for alias in aliases
+                # Remove complete URLs and bare domain/path fragments before
+                # matching department aliases. This prevents a URL such as
+                # "rajalakshmi.org/departments/cse" from counting as CSE evidence.
+                text_for_hod_matching = re.sub(
+                    r"(?:https?://|www\.)\S+",
+                    " ",
+                    text_normalized,
                 )
 
-                if department_match:
+                text_for_hod_matching = re.sub(
+                    r"\b(?:[\w-]+\.)+(?:org|com|edu|in|net|ac)\b\S*",
+                    " ",
+                    text_for_hod_matching,
+                )
 
-                    exact_score += 35.0
+                # Find actual department mentions. Abbreviations are matched
+                # as complete words, avoiding substring matches inside words.
+                department_matches = []
 
-                    if contains_any(
-                        combined_text,
-                        [
-                            "hod",
-                            "head of the department",
-                            "head of department",
-                            "professor & head",
-                            "professor and head",
-                        ],
+                for alias in aliases:
+                    alias_normalized = " ".join(alias.lower().split())
+
+                    pattern = (
+                        r"(?<!\w)"
+                        + re.escape(alias_normalized)
+                        + r"(?!\w)"
+                    )
+
+                    for match in re.finditer(
+                        pattern,
+                        text_for_hod_matching,
                     ):
-                        exact_score += 35.0
+                        department_matches.append(match)
 
-                    if "faculty" in combined_text:
-                        exact_score += 12.0
+                department_matches.sort(
+                    key=lambda match: match.start()
+                )
+
+                department_found = bool(department_matches)
+
+                hod_pattern = re.compile(
+                    r"professor\s+(?:and|&)\s+head"
+                    r"|head\s+of\s+(?:the\s+)?department"
+                    r"|\bhod\b",
+                    re.IGNORECASE,
+                )
+
+                is_hod_record = bool(
+                    hod_pattern.search(text_for_hod_matching)
+                )
+
+                # Department-specific evidence must occur in the same local
+                # passage. Do not let an HOD title for another department,
+                # elsewhere in a large chunk, qualify the requested department.
+                other_department_aliases = []
+
+                for department, other_aliases in department_aliases.items():
+                    if department == matched_department:
+                        continue
+
+                    for alias in other_aliases:
+                        if len(alias) > 4:
+                            other_department_aliases.append(alias)
+
+                explicit_department_hod_fact = False
+
+                for department_match in department_matches:
+
+                    # Examine a bounded passage after the department mention.
+                    passage_end = min(
+                        len(text_for_hod_matching),
+                        department_match.end() + 220,
+                    )
+
+                    following_text = text_for_hod_matching[
+                        department_match.end():passage_end
+                    ]
+
+                    # Stop at the next different department heading/name.
+                    next_other_department_position = None
+
+                    for other_alias in other_department_aliases:
+                        other_pattern = (
+                            r"(?<!\w)"
+                            + re.escape(other_alias)
+                            + r"(?!\w)"
+                        )
+
+                        other_match = re.search(
+                            other_pattern,
+                            following_text,
+                        )
+
+                        if other_match:
+                            position = other_match.start()
+
+                            if (
+                                next_other_department_position is None
+                                or position < next_other_department_position
+                            ):
+                                next_other_department_position = position
+
+                    if next_other_department_position is not None:
+                        following_text = following_text[
+                            :next_other_department_position
+                        ]
+
+                    if hod_pattern.search(following_text):
+                        explicit_department_hod_fact = True
+                        break
+
+                # Trusted current facts are deliberately preferred over
+                # general/older faculty listings when both are retrieved.
+                is_authoritative_current_source = (
+                    "official_rec_key_facts.txt" in file_text
+                    and (
+                        "authoritative current academic council heads"
+                        in text_for_hod_matching
+                        or "academic council - heads of departments"
+                        in text_for_hod_matching
+                        or "cse head of department"
+                        in text_for_hod_matching
+                    )
+                )
+
+                if explicit_department_hod_fact:
+
+                    exact_score += 100.0
+
+                    if "academic council" in text_for_hod_matching:
+                        exact_score += 15.0
+
+                    if is_authoritative_current_source:
+                        exact_score += 25.0
+
+                elif department_found and is_hod_record:
+
+                    # Both terms occur, but the chunk does not establish a
+                    # sufficiently local department-to-HOD relationship.
+                    exact_score += 20.0
+
+                elif department_found:
+
+                    exact_score += 10.0
 
                 else:
 
-                    exact_score -= 30.0
+                    exact_score -= 40.0
 
-                    if contains_any(
-                        combined_text,
-                        [
-                            "hod",
-                            "head of the department",
-                            "head of department",
-                        ],
-                    ):
-                        exact_score -= 20.0
+                # Reduce the influence of unrelated placement content.
+                if (
+                    "placement" in text_for_hod_matching
+                    and not is_hod_record
+                ):
+                    exact_score -= 25.0
 
             # ==================================================
             # PROGRAMME / DEPARTMENT
@@ -910,6 +1104,54 @@ class Retriever:
                 if "purpose" in combined_text:
                     exact_score += 15.0
 
+                if "organizes training programmes" in combined_text:
+                    exact_score += 45.0
+
+                if "residential training camps" in combined_text:
+                    exact_score += 30.0
+
+                if "industry-institute" in combined_text:
+                    exact_score += 25.0
+
+                if "industry institute" in combined_text:
+                    exact_score += 25.0
+
+                if "campus recruitment" in combined_text:
+                    exact_score += 15.0
+
+                if "our recruiters" in combined_text:
+                    exact_score -= 20.0
+
+            # ==================================================
+            # PLACEMENT RECRUITER LIST
+            # ==================================================
+
+            if placement_recruiter_intent:
+
+                if "our recruiters" in combined_text:
+                    exact_score += 65.0
+
+                if "recruiter" in combined_text or "recruiters" in combined_text:
+                    exact_score += 20.0
+
+                if "offer distribution" in combined_text:
+                    exact_score += 20.0
+
+                if "total offers" in combined_text:
+                    exact_score += 10.0
+
+                if "highest offer" in combined_text:
+                    exact_score += 8.0
+
+                # A general description of the placement cell is less useful
+                # than the dedicated recruiter list for this question.
+                if (
+                    "training and placement cell" in combined_text
+                    and "our recruiters" not in combined_text
+                    and "offer distribution" not in combined_text
+                ):
+                    exact_score -= 15.0
+
             # ==================================================
             # PLACEMENT TRAINING
             # ==================================================
@@ -1017,6 +1259,52 @@ class Retriever:
                 if "e-resources" in combined_text:
                     exact_score += 8.0
 
+            if library_facility_intent:
+
+                library_detail_terms = [
+                    "volumes",
+                    "books",
+                    "e-journals",
+                    "e journals",
+                    "journals",
+                    "digital library",
+                    "remote access",
+                    "opac",
+                    "barcode",
+                    "photocopy",
+                    "reference",
+                    "back volumes",
+                    "audio-visual",
+                    "springer",
+                    "sciencedirect",
+                    "elsevier",
+                    "j-gate",
+                    "ebsco",
+                    "asce",
+                    "astm",
+                    "mcgraw hill",
+                ]
+
+                detail_matches = sum(
+                    1
+                    for term in library_detail_terms
+                    if term in combined_text
+                )
+
+                exact_score += min(
+                    detail_matches * 7.0,
+                    56.0,
+                )
+
+                if "central library" in combined_text:
+                    exact_score += 20.0
+
+                if (
+                    "library" not in text_normalized
+                    and "library" not in section_text
+                ):
+                    exact_score -= 20.0
+
             # ==================================================
             # ERP
             # ==================================================
@@ -1068,6 +1356,39 @@ class Retriever:
 
                 if "fee" in combined_text:
                     exact_score += 8.0
+
+                portal_capability_terms = [
+                    "subject registration",
+                    "subject-wise attendance",
+                    "internal test marks",
+                    "final grades",
+                    "bonafide",
+                    "transfer certificates",
+                    "letter of recommendation",
+                    "student attendance",
+                    "assessment",
+                    "staff attendance",
+                    "schedule of events",
+                    "examinations",
+                    "stock and inventory",
+                ]
+
+                capability_matches = sum(
+                    1
+                    for term in portal_capability_terms
+                    if term in combined_text
+                )
+
+                exact_score += min(
+                    capability_matches * 8.0,
+                    48.0,
+                )
+
+                if (
+                    "unified portal" in combined_text
+                    and capability_matches > 0
+                ):
+                    exact_score += 25.0
 
             # ==================================================
             # ATHLETICS / SPORTS / STUDENT LIFE
@@ -1150,6 +1471,71 @@ class Retriever:
 
                 if "rajalakshmi engineering college" in combined_text:
                     exact_score += 10.0
+
+                if contains_any(
+                    combined_text,
+                    [
+                        "address:",
+                        "postal address",
+                        "campus address",
+                        "thandalam,",
+                        "chennai - 602105",
+                        "chennai-602105",
+                    ],
+                ):
+                    exact_score += 35.0
+
+                # Avoid over-ranking an unrelated passage that merely
+                # mentions the college's locality in passing.
+                if (
+                    "thandalam" in combined_text
+                    and not contains_any(
+                        combined_text,
+                        [
+                            "address",
+                            "postal",
+                            "rajalakshmi engineering college",
+                        ],
+                    )
+                ):
+                    exact_score -= 10.0
+            
+            # ==================================================
+            # DEPARTMENT LISTING
+            # ==================================================
+
+            if department_list_intent:
+
+                if contains_any(
+                    combined_text,
+                    [
+                        "following departments",
+                        "departments at rajalakshmi engineering college",
+                        "list of departments",
+                    ],
+                ):
+                    exact_score += 45.0
+
+                if "departments_summary" in file_text:
+                    exact_score += 40.0
+
+                if "admissions" in source_text:
+                    exact_score += 20.0
+            
+            # ==================================================
+            # GENERAL PROGRAMME LISTING
+            # ==================================================
+
+            if programme_intent and not matched_department:
+
+                if "programmes offered and approved intake" in combined_text:
+                    exact_score += 45.0
+
+                elif "programmes offered" in combined_text:
+                    exact_score += 25.0
+
+                if "admissions" in source_text:
+                    exact_score += 20.0
 
             # ==================================================
             # Store result

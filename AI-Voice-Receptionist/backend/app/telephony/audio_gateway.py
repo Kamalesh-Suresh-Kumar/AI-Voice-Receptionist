@@ -16,6 +16,7 @@ from pathlib import Path
 from app.rag.rag_service import RAGService
 from app.voice.stt_service import STTService
 from app.voice.tts_service import TTSService
+from app.voice.conversation_service import ConversationService
 
 
 # ============================================================
@@ -724,6 +725,8 @@ def process_call_audio(
     stt: STTService,
     rag: RAGService,
     tts: TTSService,
+    conversation_service: ConversationService | None = None,
+    conversation_id: str | None = None,
 ) -> tuple[bytes, bool]:
     """
     Complete pipeline:
@@ -860,8 +863,15 @@ def process_call_audio(
                 "[PIPELINE] RAG + LOCAL LLM"
             )
 
+            history = (
+                conversation_service.get_history(conversation_id)
+                if conversation_service is not None and conversation_id is not None
+                else []
+            )
+
             result = rag.ask(
-                transcript
+                transcript,
+                conversation_history=history,
             )
 
             answer = result.get(
@@ -876,6 +886,9 @@ def process_call_audio(
             answer = str(
                 answer
             ).strip()
+
+            if conversation_service is not None and conversation_id is not None:
+                conversation_service.add_turn(conversation_id, transcript, answer)
 
             print(
                 f"[LLM] Answer: "
@@ -968,6 +981,8 @@ def process_and_send_response(
     send_lock: threading.Lock,
     on_complete=None,
     on_farewell=None,
+    conversation_service: ConversationService | None = None,
+    conversation_id: str | None = None,
 ) -> None:
     """
     Run:
@@ -1005,6 +1020,8 @@ def process_and_send_response(
                 stt=stt,
                 rag=rag,
                 tts=tts,
+                conversation_service=conversation_service,
+                conversation_id=conversation_id,
             )
         )
 
@@ -1145,6 +1162,7 @@ def handle_call(
     stt: STTService,
     rag: RAGService,
     tts: TTSService,
+    conversation_service: ConversationService | None = None,
 ) -> None:
 
     print()
@@ -1192,6 +1210,10 @@ def handle_call(
     # --------------------------------------------------------
 
     call_uuid = None
+    # Internal session ID is available immediately; AudioSocket UUID may arrive later.
+    conversation_id = str(uuid.uuid4())
+    if conversation_service is not None:
+        conversation_service.start_session(conversation_id)
 
     # --------------------------------------------------------
     # AI worker
@@ -1419,6 +1441,8 @@ def handle_call(
                 send_lock,
                 processing_finished,
                 request_farewell_hangup,
+                conversation_service,
+                conversation_id,
             ),
             daemon=True,
             name=(
@@ -1944,6 +1968,15 @@ def handle_call(
             )
 
         if worker is not None:
+            # Let an active utterance finish before discarding its session.
+            if worker.is_alive():
+                worker.join()
+
+        if conversation_service is not None:
+            conversation_service.clear_session(conversation_id)
+            print("[MEMORY] Call conversation memory cleared.")
+
+        if worker is not None:
 
             if worker.is_alive():
 
@@ -2024,6 +2057,11 @@ def main() -> None:
     )
 
     rag = RAGService()
+
+    conversation_service = ConversationService(
+        max_turns=8,
+        ttl_seconds=3600,
+    )
 
     print(
         "[STARTUP] RAG ready."
@@ -2149,6 +2187,7 @@ def main() -> None:
                     stt,
                     rag,
                     tts,
+                    conversation_service,
                 )
 
             print()

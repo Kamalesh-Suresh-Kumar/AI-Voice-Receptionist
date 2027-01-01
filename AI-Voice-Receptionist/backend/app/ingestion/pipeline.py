@@ -257,6 +257,7 @@ def ingest_web_document(
     title = web_path.stem
 
     source_url = ""
+    source_type = "website"
 
     lines = content.splitlines()
 
@@ -275,6 +276,12 @@ def ingest_web_document(
             source_url = line[
                 len("SOURCE_URL:"):
             ].strip()
+            
+        elif line.startswith("SOURCE_TYPE:"):
+
+            source_type = line[
+                len("SOURCE_TYPE:"):
+            ].strip() or "website"
 
     # --------------------------------------------------------
     # 3. Remove metadata header before chunking
@@ -349,7 +356,7 @@ def ingest_web_document(
                 "file": web_path.name,
                 "url": source_url,
                 "chunk": chunk_index,
-                "source_type": "website",
+                "source_type": source_type,
             }
         )
 

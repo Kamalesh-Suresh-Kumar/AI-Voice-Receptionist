@@ -39,3 +39,34 @@ htmlcov/
 dist/
 build/
 
+
+# ============================================================
+# Local PDF downloader output and backups
+# ============================================================
+
+data/raw/web_documents/files/
+data/raw/web_documents/download_manifest.json
+data/raw/web_documents/download_manifest.json.*.bak
+
+# ============================================================
+# OCR diagnostics and temporary previews
+# ============================================================
+
+data/raw/web_documents/ocr_tests/
+data/raw/web_documents/odd_calendar_preview.png
+
+# ============================================================
+# Local timestamped backup files
+# ============================================================
+
+*.bak
+*.backup
+*.old
+
+# Temporary patch scripts and integration backups
+apply_memory_integration.py
+apply_patch.py
+*.before_memory_integration
+
+# Backup copies of project data
+*.backup.txt

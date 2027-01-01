@@ -16,9 +16,23 @@ depends_on = None
 
 def upgrade() -> None:
     bind = op.get_bind()
-    bind.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS student")
-    Base.metadata.create_all(bind=bind, checkfirst=True)
 
+    bind.exec_driver_sql(
+        "CREATE SCHEMA IF NOT EXISTS student"
+    )
+
+    # Create Phase II tables except document_chunks.
+    tables = [
+        table
+        for table in Base.metadata.sorted_tables
+        if table.name != "document_chunks"
+    ]
+
+    Base.metadata.create_all(
+        bind=bind,
+        tables=tables,
+        checkfirst=True,
+    )
 
 def downgrade() -> None:
     bind = op.get_bind()

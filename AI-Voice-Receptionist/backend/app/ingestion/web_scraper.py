@@ -75,9 +75,19 @@ class RECWebsiteScraper:
 
         self.allowed_domain = (
             urlparse(self.base_url)
-            .netloc
-            .lower()
-        )
+            .hostname
+            or ""
+        ).lower()
+
+        # Explicitly approved REC hosts for linked documents only.
+        # These hosts are not permitted for ordinary page crawling.
+        self.allowed_document_hosts = {
+            self.allowed_domain,
+            "docs.rajalakshmi.org",
+            "pages.rajalakshmi.org",
+            "cms.rajalakshmi.org",
+            "www.cms.rajalakshmi.org",
+        }
 
         # ----------------------------------------------------
         # Sitemap sources
@@ -349,7 +359,17 @@ class RECWebsiteScraper:
             parsed.hostname or ""
         ).lower()
 
-        if hostname != self.allowed_domain:
+        # Reject credential-based URLs and unexpected ports.
+        if parsed.username is not None or parsed.password is not None:
+            return None
+
+        try:
+            port = parsed.port
+        except ValueError:
+            return None
+
+        allowed_port = 80 if parsed.scheme == "http" else 443
+        if port is not None and port != allowed_port:
             return None
 
         path = parsed.path or "/"
@@ -372,15 +392,35 @@ class RECWebsiteScraper:
             if not allow_documents:
                 return None
 
-        elif extension in self.skip_extensions:
+            if hostname not in self.allowed_document_hosts:
+                return None
 
-            return None
+        else:
+
+            # Ordinary pages must remain on the main REC hostname.
+            if hostname != self.allowed_domain:
+                return None
+
+            if extension in self.skip_extensions:
+                return None
 
         lower_url = absolute_url.lower()
+
+        is_approved_cms_pdf = (
+            extension == ".pdf"
+            and hostname in {
+                "cms.rajalakshmi.org",
+                "www.cms.rajalakshmi.org",
+            }
+            and path.lower().startswith("/api/media/file/")
+            and allow_documents
+        )
 
         for keyword in self.blocked_keywords:
 
             if keyword in lower_url:
+                if is_approved_cms_pdf and keyword == "/api/":
+                    continue
                 return None
 
         return urlunparse(
@@ -404,9 +444,7 @@ class RECWebsiteScraper:
     ) -> bool:
 
         return (
-            urlparse(url)
-            .netloc
-            .lower()
+            (urlparse(url).hostname or "").lower()
             == self.allowed_domain
         )
 
@@ -1902,34 +1940,83 @@ class RECWebsiteScraper:
 
         if nextjs_content:
 
-            existing_text = text.lower()
+            existing_text = re.sub(
+                r"\s+",
+                " ",
+                text,
+            ).strip().lower()
 
+            seen_sentences = set()
             unique_nextjs = []
 
             for value in nextjs_content:
 
-                normalized_value = (
-                    re.sub(
-                        r"\s+",
-                        " ",
-                        value,
-                    ).strip()
-                )
+                normalized_value = re.sub(
+                    r"\s+",
+                    " ",
+                    value,
+                ).strip()
 
                 if not normalized_value:
                     continue
 
-                # Avoid dumping huge duplicated content
-                if (
-                    normalized_value.lower()
-                    in existing_text
-                ):
-                    continue
+                # Protect common academic abbreviations before sentence splitting.
+                abbreviation_pattern = (
+                    r"\b(?:Dr|Prof|Mr|Mrs|Ms|etc|vs|"
+                    r"e\.g|i\.e|Ph\.D|B\.E|M\.E|"
+                    r"B\.Tech|M\.Tech)\."
+                )
+                protected_value = re.sub(
+                    abbreviation_pattern,
+                    lambda match: match.group(0).replace(".", "\uE000"),
+                    normalized_value,
+                    flags=re.IGNORECASE,
+                )
 
-                if normalized_value not in unique_nextjs:
+                sentences = re.split(
+                    r"(?<=[.!?])\s+(?=[A-Z0-9])",
+                    protected_value,
+                )
+
+                sentences = [
+                    sentence.replace("\uE000", ".")
+                    for sentence in sentences
+                ]
+
+                retained_sentences = []
+
+                for sentence in sentences:
+
+                    sentence = sentence.strip()
+
+                    if not sentence:
+                        continue
+
+                    normalized_sentence = re.sub(
+                        r"\s+",
+                        " ",
+                        sentence,
+                    ).strip()
+
+                    sentence_key = normalized_sentence.casefold()
+
+                    if len(normalized_sentence) >= 20:
+
+                        if sentence_key in seen_sentences:
+                            continue
+
+                        if sentence_key in existing_text:
+                            continue
+
+                    retained_sentences.append(sentence)
+
+                    if len(normalized_sentence) >= 20:
+                        seen_sentences.add(sentence_key)
+
+                if retained_sentences:
 
                     unique_nextjs.append(
-                        normalized_value
+                        " ".join(retained_sentences)
                     )
 
             if unique_nextjs:
@@ -2086,9 +2173,13 @@ class RECWebsiteScraper:
         # aren't rendered as ordinary <a> tags.
         # ----------------------------------------------------
 
+        approved_hosts = sorted(
+            self.allowed_document_hosts
+        )
+
         url_patterns = [
-            r'https?:\\?/\\?/www\.rajalakshmi\.org[^\s"\\]+',
-            r'https?:\\?/\\?/rajalakshmi\.org[^\s"\\]+',
+            rf'https?:\\?/\\?/{re.escape(host)}[^\s"<>]+'
+            for host in approved_hosts
         ]
 
         for pattern in url_patterns:
@@ -2113,17 +2204,31 @@ class RECWebsiteScraper:
                     .replace("\\u0026", "&")
                 )
 
+                parsed_url = urlparse(raw_url)
+
+                extension = Path(
+                    parsed_url.path
+                ).suffix.lower()
+
+                is_document = (
+                    extension in self.document_extensions
+                )
+
                 normalized_url = (
                     self._normalize_url(
-                        raw_url
+                        raw_url,
+                        allow_documents=is_document,
                     )
                 )
 
-                if normalized_url:
+                if not normalized_url:
+                    continue
 
-                    internal_links.add(
-                        normalized_url
-                    )
+                if is_document:
+                    document_links.add(normalized_url)
+
+                elif self._is_same_domain(normalized_url):
+                    internal_links.add(normalized_url)
 
         return (
             sorted(

@@ -86,6 +86,7 @@ Page: {page}{section_text}
     def ask(
         self,
         question: str,
+        conversation_history: list[dict[str, str]] | None = None,
     ) -> dict[str, Any]:
 
         if not question.strip():
@@ -97,13 +98,32 @@ Page: {page}{section_text}
                 "sources": [],
                 "retrieved": [],
             }
+        
+        history = conversation_history or []
+
+        recent_user_turns = [
+            turn["content"]
+            for turn in history[-6:]
+            if turn.get("role") == "user"
+            and turn.get("content", "").strip()
+        ]
+
+        retrieval_query = question
+
+        if recent_user_turns:
+            retrieval_query = (
+                "Previous caller questions: "
+                + " | ".join(recent_user_turns)
+                + "\nCurrent caller question: "
+                + question
+            )
 
         # --------------------------------------------------
         # RETRIEVE
         # --------------------------------------------------
 
         results = self.retriever.search(
-            query=question,
+            query=retrieval_query,
             top_k=self.top_k,
         )
         
@@ -155,6 +175,7 @@ Page: {page}{section_text}
         answer = self.llm.generate(
             question=question,
             context=context,
+            conversation_history=conversation_history,
         )
 
         # --------------------------------------------------
